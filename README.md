@@ -55,4 +55,4 @@ Give `JS_CODING_STANDARD_TOKEN` read access to the contents of this repository. 
 
 ## Development
 
-Run `mise install` and `bun install --frozen-lockfile`. Use `mise run fmt` to format, `mise run check` to verify formatting, lint and types, and `mise run test` to test the packed package in a temporary consumer. Tests use `trash` for cleanup (install `trash-cli` on Linux).
+Run `mise install` and `bun install --frozen-lockfile`. Use `mise run fmt` to format, `mise run check` to verify formatting, lint and types, and `mise run test` to test the packed package in a temporary consumer.
