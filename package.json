@@ -1,0 +1,32 @@
+{
+  "name": "@hosmelq/js-coding-standard",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "files": [
+    "src"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.mjs"
+    },
+    "./frontend-rules": {
+      "types": "./src/frontend-rules.d.ts",
+      "default": "./src/frontend-rules.mjs"
+    }
+  },
+  "devDependencies": {
+    "@types/bun": "1.5.0",
+    "typescript": "5.9.3",
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
+    "vite-plus": "1.8.0"
+  },
+  "peerDependencies": {
+    "vite-plus": "^1.8.0"
+  },
+  "overrides": {
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
+  }
+}

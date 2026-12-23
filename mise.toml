@@ -1,0 +1,16 @@
+[settings]
+lockfile = true
+lockfile_platforms = ["linux-arm64", "linux-x64", "macos-arm64"]
+
+[tools]
+bun = "1.5.0"
+node = "26.15.1"
+
+[tasks.check]
+run = ["bun run vp fmt --check", "bun run vp lint", "bun run tsc --noEmit"]
+
+[tasks.fmt]
+run = "bun run vp fmt"
+
+[tasks.test]
+run = "bun test"
