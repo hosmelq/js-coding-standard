@@ -42,7 +42,7 @@ export default defineConfig({
 
 ## GitHub Actions
 
-Give `JS_CODING_STANDARD_TOKEN` read access to the contents of this repository. Disable credential persistence on the consumer's checkout step and limit the Git URL rewrite to the install step.
+Give `JS_CODING_STANDARD_TOKEN` read access to the contents of this repository. Disable credential persistence on the consumer's checkout step and limit the Git URL rewrite to the install step. If the step already rewrites another private Git dependency with `GIT_CONFIG_KEY_0`, increment `GIT_CONFIG_COUNT` and use the next index (`GIT_CONFIG_KEY_1` / `GIT_CONFIG_VALUE_1`).
 
 ```yaml
 - name: Install dependencies
