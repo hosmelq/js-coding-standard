@@ -9,7 +9,7 @@ Add the dependencies to `package.json` and run `bun install` with SSH access to 
 ```json
 {
   "devDependencies": {
-    "@hosmelq/js-coding-standard": "git+ssh://git@github.com/hosmelq/js-coding-standard.git#v1.0.0",
+    "@hosmelq/js-coding-standard": "git+ssh://git@github.com/hosmelq/js-coding-standard.git#v1.1.0",
     "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
     "vite-plus": "1.8.0"
   },
@@ -39,6 +39,10 @@ export default defineConfig({
   },
 })
 ```
+
+## Expo and React Native
+
+Files that import `react-native` or `@expo/ui` get their controls from Expo UI: the hand-made ones of `react-native` and `react-native-gesture-handler` are rejected, and so is a native control laid over React Native content. The repository has to bring the `expo-ui`, `expo-native-ui`, `expo-router` and `expo-design-system` skills, and the error gives the command. Leave their scripts out with `ignorePatterns: ['.agents/**', '.claude/**']`.
 
 ## GitHub Actions
 
