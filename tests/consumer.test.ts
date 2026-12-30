@@ -1,5 +1,5 @@
-import {afterAll, beforeAll, expect, test} from 'bun:test'
-import {mkdirSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs'
+import {afterAll, beforeAll, describe, expect, test} from 'bun:test'
+import {cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 
@@ -112,4 +112,82 @@ test('reports import/no-cycle', () => {
   write('a.ts', "import './b'\n")
   write('b.ts', "import './a'\n")
   rejects(['lint', 'a.ts', 'b.ts'], /no-cycle/)
+})
+
+const natives = `declare module 'react-native' {
+  export const StyleSheet: {absoluteFill: object}
+  export function Pressable(props: object): null
+  export function View(props: object): null
+}
+declare module '@expo/ui' {
+  export function Button(props: object): null
+  export function Host(props: object): null
+  export function RNHostView(props: object): null
+}
+`
+
+test('asks for the Expo skills that the repository lacks', () => {
+  write('natives.d.ts', natives)
+  write('screen.tsx', "import {View} from 'react-native'\n\nexport const screen = <View />\n")
+  rejects(['lint', 'screen.tsx'], /lacks expo-ui, expo-native-ui, expo-router, expo-design-system/)
+})
+
+describe('with the Expo skills', () => {
+  beforeAll(() => {
+    for (const skill of ['expo-ui', 'expo-native-ui', 'expo-router', 'expo-design-system']) {
+      mkdirSync(join(consumer, '.agents/skills', skill), {recursive: true})
+      write(join('.agents/skills', skill, 'SKILL.md'), '')
+    }
+  })
+
+  test('accepts a native control, also when it floats over other content', () => {
+    write(
+      'locate.tsx',
+      `import {Button, Host} from '@expo/ui'
+import {View} from 'react-native'
+
+export const locate = (
+  <View>
+    <Host matchContents style={{bottom: 16, position: 'absolute', right: 16}}>
+      <Button label="Locate" />
+    </Host>
+  </View>
+)
+`,
+    )
+    run([vp, 'lint', 'locate.tsx'])
+  })
+
+  test('finds them from a package of the repository', () => {
+    mkdirSync(join(consumer, 'packages/ui'), {recursive: true})
+    for (const file of ['natives.d.ts', 'locate.tsx', 'tsconfig.json', 'vite.config.ts']) {
+      cpSync(join(consumer, file), join(consumer, 'packages/ui', file))
+    }
+    run([vp, 'lint', 'locate.tsx'], join(consumer, 'packages/ui'))
+  })
+
+  test.each([
+    [
+      'hand-made controls',
+      "import {Pressable} from 'react-native'",
+      '<Pressable />',
+      /Use the @expo\/ui control/,
+    ],
+    [
+      'React Native drawn inside a native control',
+      "import {RNHostView} from '@expo/ui'",
+      '<RNHostView />',
+      /Never to draw a button, row or field/,
+    ],
+    [
+      'a native control laid over React Native content',
+      "import {Host} from '@expo/ui'\nimport {StyleSheet} from 'react-native'",
+      '<Host style={StyleSheet.absoluteFill} />',
+      /still a control drawn by hand/,
+    ],
+  ] as const)('rejects %s', (_, imports, element, diagnostic) => {
+    write('control.tsx', `${imports}\n\nexport const control = ${element}\n`)
+    // On GitHub Actions the lint leaves out the message of a restricted import.
+    rejects(['lint', '--format=default', 'control.tsx'], diagnostic)
+  })
 })
